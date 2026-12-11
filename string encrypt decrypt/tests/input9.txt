@@ -1,0 +1,4 @@
+XOR
+ENCRYPT
+key
+Hi

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>String Encryption/Decryption</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#14171f;--mut:#5b6170;--accent:#e8a33d;--teal:#2f7f7c;--line:#d6d2c8;--code:#ebe8e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222c;--ink:#f3f1ec;--mut:#a3a9b7;--line:#33384a;--code:#262b38;--teal:#5cc2bd}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e222c;--ink:#f3f1ec;--mut:#a3a9b7;--line:#33384a;--code:#262b38;--teal:#5cc2bd}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:0 20px 80px}
+header{padding:72px 0 40px}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.08;margin:0 0 12px}
+.sub{color:var(--accent);font-size:clamp(18px,3vw,24px);margin:0 0 8px}
+.by{color:var(--mut);margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin:56px 0 20px}
+h3{margin:0 0 8px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border-top:6px solid var(--accent);padding:20px;border-radius:6px}
+.card p{margin:0;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px;background:var(--card)}
+th{text-align:left;background:var(--ink);color:var(--bg);padding:12px 14px}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:4px;font-size:.92em}
+.demo{background:var(--card);border-radius:8px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.out{background:var(--code);border-radius:6px;padding:14px;min-height:52px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.out.err{color:#c0392b}
+.big{font-size:clamp(72px,16vw,140px);font-weight:700;color:var(--teal);line-height:1;margin:0}
+ul{padding-left:22px}
+footer{color:var(--mut);margin-top:56px;font-size:15px}
+a{color:var(--teal)}
+.btn{display:inline-block;margin-top:20px;padding:12px 22px;background:var(--accent);color:#14171f;font-weight:600;border-radius:6px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>String Encryption/Decryption</h1>
+<p class="sub">Шифрование и расшифровка строк в Java</p>
+<p class="by">Mansur Tashtanov · SCA-25B</p>
+<a class="btn" href="https://claude.ai/artifact/2AuUu5r3h1gJeKfrT7qdUN" target="_blank" rel="noopener">Открыть презентацию</a>
+</header>
+
+<section>
+<h2>Задача проекта</h2>
+<div class="grid">
+<div class="card"><h3>Вход</h3><p>Шифр, режим (ENCRYPT или DECRYPT), ключ и текст.</p></div>
+<div class="card"><h3>Обработка</h3><p>Проверка данных, затем сдвиг букв или XOR байтов.</p></div>
+<div class="card"><h3>Выход</h3><p>Готовая строка либо понятное сообщение ERROR.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Попробуйте шифры</h2>
+<div class="demo">
+<div class="two">
+<label>Шифр
+<select id="cipher">
+<option value="caesar">Caesar</option>
+<option value="vigenere">Vigenere</option>
+<option value="atbash">Atbash</option>
+<option value="xor">XOR (hex)</option>
+</select></label>
+<label>Режим
+<select id="mode"><option value="enc">ENCRYPT</option><option value="dec">DECRYPT</option></select></label>
+<label>Ключ <input id="key" value="3"></label>
+</div>
+<label>Текст <textarea id="text" rows="3">Hello, World!</textarea></label>
+<div>Результат</div>
+<div class="out" id="out" aria-live="polite"></div>
+</div>
+</section>
+
+<section>
+<h2>Архитектура: 18 методов в классе Main</h2>
+<div class="scroll"><table>
+<tr><th>Слой</th><th>Методы</th></tr>
+<tr><td>Ввод</td><td><code>main</code>, <code>runFromFile</code>, <code>runInteractive</code>, <code>printMenu</code>, <code>readFileLines</code></td></tr>
+<tr><td>Диспетчер</td><td><code>process</code> проверяет режим и ключ, выбирает шифр</td></tr>
+<tr><td>Шифры</td><td><code>caesar</code>, <code>vigenere</code>, <code>atbash</code>, <code>xorEncrypt</code>, <code>xorDecrypt</code></td></tr>
+<tr><td>Помощники</td><td><code>shiftLetter</code>, <code>xorBytes</code>, <code>toHex</code>, <code>fromHex</code>, <code>isInteger</code>, <code>isValidLetterKey</code></td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Четыре шифра</h2>
+<div class="scroll"><table>
+<tr><th>Шифр</th><th>Идея</th><th>Пример</th></tr>
+<tr><td>Caesar</td><td>Сдвиг на k по модулю 26</td><td>Hello → Khoor (k=3)</td></tr>
+<tr><td>Vigenere</td><td>Сдвиг по буквам ключа</td><td>Hello, World! → Rijvs, Uyvjn! (key)</td></tr>
+<tr><td>Atbash</td><td>Зеркальный алфавит A↔Z</td><td>Hello → Svool</td></tr>
+<tr><td>XOR</td><td>Байт XOR байт ключа, вывод в hex</td><td>Hi → 230c (key)</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Ключевые особенности</h2>
+<div class="grid">
+<div class="card"><h3>Math.floorMod</h3><p>Сдвиг работает для отрицательных и больших ключей: -3, 29.</p></div>
+<div class="card"><h3>Ключ Виженера</h3><p>Двигается только на буквах, знаки и пробелы пропускаются.</p></div>
+<div class="card"><h3>XOR + hex</h3><p>Непечатные байты превращаются в читаемый текст и обратно.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Результаты тестирования</h2>
+<p class="big">13/13</p>
+<p>тестов пройдено: обычные случаи, пустой текст, отрицательный и большой ключ, неверный шифр, неверный ключ.</p>
+</section>
+
+<section>
+<h2>Улучшения и вывод</h2>
+<ul>
+<li>Поддержка кириллицы в Caesar и Vigenere.</li>
+<li>Шифрование файлов целиком.</li>
+<li>Для реальной защиты: AES и <code>javax.crypto</code>.</li>
+</ul>
+<p>Эти шифры учебные: они показывают идеи криптографии, но не защищают реальные данные.</p>
+</section>
+
+<section>
+<h2>Ссылки</h2>
+<ul>
+<li><a href="https://claude.ai/artifact/2AuUu5r3h1gJeKfrT7qdUN" target="_blank" rel="noopener">Презентация (7 слайдов)</a></li>
+<li>Код на GitHub: [вставьте ссылку]</li>
+<li>Видео (20 минут): [вставьте ссылку]</li>
+</ul>
+</section>
+<footer>String Encryption/Decryption · учебный проект по обработке строк в Java</footer>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function shift(c,s){
+    var a=c.charCodeAt(0);
+    if(a>=97&&a<=122)return String.fromCharCode(97+(((a-97+s)%26)+26)%26);
+    if(a>=65&&a<=90)return String.fromCharCode(65+(((a-65+s)%26)+26)%26);
+    return c;
+  }
+  function caesar(t,s){return Array.from(t).map(function(c){return shift(c,s)}).join('')}
+  function vigenere(t,k,enc){
+    k=k.trim().toUpperCase();var j=0;
+    return Array.from(t).map(function(c){
+      if(/[A-Za-z]/.test(c)){var s=k.charCodeAt(j%k.length)-65;j++;return shift(c,enc?s:-s)}
+      return c;
+    }).join('');
+  }
+  function atbash(t){
+    return Array.from(t).map(function(c){
+      var a=c.charCodeAt(0);
+      if(a>=97&&a<=122)return String.fromCharCode(122-(a-97));
+      if(a>=65&&a<=90)return String.fromCharCode(90-(a-65));
+      return c;
+    }).join('');
+  }
+  function xor(bytes,key){return bytes.map(function(b,i){return b^key[i%key.length]})}
+  function toHex(b){return b.map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  function fromHex(h){
+    if(h.length%2||/[^0-9a-f]/i.test(h))return null;
+    var o=[];for(var i=0;i<h.length;i+=2)o.push(parseInt(h.substr(i,2),16));return o;
+  }
+  function run(){
+    var c=$('cipher').value,enc=$('mode').value==='enc',k=$('key').value,t=$('text').value,r,err=false;
+    $('key').disabled=(c==='atbash');
+    if(c==='caesar'){
+      if(!/^\s*-?\d+\s*$/.test(k)){r='ERROR: key must be an integer';err=true}
+      else{var s=parseInt(k,10);r=caesar(t,enc?s:-s)}
+    }else if(c==='vigenere'){
+      if(!/^\s*[A-Za-z]+\s*$/.test(k)){r='ERROR: key must contain letters only';err=true}
+      else r=vigenere(t,k,enc);
+    }else if(c==='atbash'){r=atbash(t)}
+    else{
+      if(!k){r='ERROR: key must not be empty';err=true}
+      else{
+        var kb=Array.from(new TextEncoder().encode(k));
+        if(enc)r=toHex(xor(Array.from(new TextEncoder().encode(t)),kb));
+        else{
+          var d=fromHex(t.trim());
+          if(!d){r='ERROR: invalid hex string';err=true}
+          else r=new TextDecoder().decode(new Uint8Array(xor(d,kb)));
+        }
+      }
+    }
+    $('out').textContent=r;
+    $('out').className='out'+(err?' err':'');
+  }
+  ['cipher','mode','key','text'].forEach(function(id){$(id).addEventListener('input',run)});
+  run();
+})();
+</script>
+</body>
+</html>
