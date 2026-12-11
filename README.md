@@ -2,7 +2,7 @@
 
 **Автор:** _Mansur Tashtanov_
 **Презентация:** [slides.pdf](slides.pdf)
-**Видео (20 мин):** _https://drive.google.com/drive/folders/1mBkFWTFy2k9gEvPaVoUMgcPuAdmBG5Ac?usp=drive_link_
+**Видео:** _https://drive.google.com/drive/folders/1mBkFWTFy2k9gEvPaVoUMgcPuAdmBG5Ac?usp=drive_link_
 
 ## Обзор проекта
 Консольная программа на Java для шифрования и расшифровки строк. Поддерживаются четыре шифра:
